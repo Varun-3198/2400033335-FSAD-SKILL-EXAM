@@ -1,0 +1,375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>com.klef.fsad</groupId>
+    <artifactId>hibernate-customer-account</artifactId>
+    <version>1.0-SNAPSHOT</version>
+    <packaging>jar</packaging>
+
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-core</artifactId>
+            <version>5.6.15.Final</version>
+        </dependency>
+
+        <dependency>
+            <groupId>mysql</groupId>
+            <artifactId>mysql-connector-java</artifactId>
+            <version>8.0.33</version>
+        </dependency>
+
+        <dependency>
+            <groupId>javax.persistence</groupId>
+            <artifactId>javax.persistence-api</artifactId>
+            <version>2.2</version>
+        </dependency>
+    </dependencies>
+</project>package com.klef.fsad.exam;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Table(name = "customer_account")
+public class CustomerAccount {
+    
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id")
+    private Long id;
+    
+    @Column(name = "name", nullable = false, length = 100)
+    private String name;
+    
+    @Column(name = "description", length = 500)
+    private String description;
+    
+    @Temporal(TemporalType.DATE)
+    @Column(name = "created_date")
+    private Date createdDate;
+    
+    @Temporal(TemporalType.TIMESTAMP)
+    @Column(name = "updated_date")
+    private Date updatedDate;
+    
+    @Column(name = "status", length = 20)
+    private String status;
+    
+    @Column(name = "email", length = 100)
+    private String email;
+    
+    @Column(name = "phone", length = 20)
+    private String phone;
+    
+    @Column(name = "account_type", length = 30)
+    private String accountType;
+    
+    @Column(name = "balance")
+    private Double balance;
+    
+    public CustomerAccount() {
+    }
+    
+    public CustomerAccount(String name, String description, Date createdDate, 
+                          String status, String email, String phone, 
+                          String accountType, Double balance) {
+        this.name = name;
+        this.description = description;
+        this.createdDate = createdDate;
+        this.updatedDate = new Date();
+        this.status = status;
+        this.email = email;
+        this.phone = phone;
+        this.accountType = accountType;
+        this.balance = balance;
+    }
+    
+    public Long getId() {
+        return id;
+    }
+    
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getName() {
+        return name;
+    }
+    
+    public void setName(String name) {
+        this.name = name;
+    }
+    
+    public String getDescription() {
+        return description;
+    }
+    
+    public void setDescription(String description) {
+        this.description = description;
+    }
+    
+    public Date getCreatedDate() {
+        return createdDate;
+    }
+    
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+    
+    public Date getUpdatedDate() {
+        return updatedDate;
+    }
+    
+    public void setUpdatedDate(Date updatedDate) {
+        this.updatedDate = updatedDate;
+    }
+    
+    public String getStatus() {
+        return status;
+    }
+    
+    public void setStatus(String status) {
+        this.status = status;
+    }
+    
+    public String getEmail() {
+        return email;
+    }
+    
+    public void setEmail(String email) {
+        this.email = email;
+    }
+    
+    public String getPhone() {
+        return phone;
+    }
+    
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+    
+    public String getAccountType() {
+        return accountType;
+    }
+    
+    public void setAccountType(String accountType) {
+        this.accountType = accountType;
+    }
+    
+    public Double getBalance() {
+        return balance;
+    }
+    
+    public void setBalance(Double balance) {
+        this.balance = balance;
+    }
+    
+    @Override
+    public String toString() {
+        return "CustomerAccount{" +
+                "id=" + id +
+                ", name='" + name + '\'' +
+                ", description='" + description + '\'' +
+                ", createdDate=" + createdDate +
+                ", updatedDate=" + updatedDate +
+                ", status='" + status + '\'' +
+                ", email='" + email + '\'' +
+                ", phone='" + phone + '\'' +
+                ", accountType='" + accountType + '\'' +
+                ", balance=" + balance +
+                '}';
+    }
+}package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.Transaction;
+import org.hibernate.query.Query;
+import java.util.Date;
+import java.util.List;
+
+public class ClientDemo {
+    
+    public static void main(String[] args) {
+        System.out.println("=== Hibernate Customer Account Operations Demo ===\n");
+        
+        System.out.println("1. Inserting new records...");
+        insertRecords();
+        
+        System.out.println("\n2. Displaying all records after insertion:");
+        displayAllRecords();
+        
+        System.out.println("\n3. Updating records based on ID...");
+        updateRecords();
+        
+        System.out.println("\n4. Displaying all records after updates:");
+        displayAllRecords();
+        
+        HibernateUtil.shutdown();
+    }
+    
+    public static void insertRecords() {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            transaction = session.beginTransaction();
+            
+            CustomerAccount account1 = new CustomerAccount(
+                "John Doe",
+                "Premium customer account",
+                new Date(),
+                "ACTIVE",
+                "john.doe@email.com",
+                "9876543210",
+                "SAVINGS",
+                5000.00
+            );
+            
+            CustomerAccount account2 = new CustomerAccount(
+                "Jane Smith",
+                "Business account",
+                new Date(),
+                "ACTIVE",
+                "jane.smith@email.com",
+                "9876543211",
+                "CURRENT",
+                15000.00
+            );
+            
+            CustomerAccount account3 = new CustomerAccount(
+                "Bob Johnson",
+                "Basic savings account",
+                new Date(),
+                "INACTIVE",
+                "bob.johnson@email.com",
+                "9876543212",
+                "SAVINGS",
+                1000.00
+            );
+            
+            session.save(account1);
+            session.save(account2);
+            session.save(account3);
+            
+            transaction.commit();
+            System.out.println("Records inserted successfully!");
+            
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+    
+    public static void displayAllRecords() {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            Query<CustomerAccount> query = session.createQuery("FROM CustomerAccount", CustomerAccount.class);
+            List<CustomerAccount> accounts = query.list();
+            
+            for (CustomerAccount account : accounts) {
+                System.out.println(account);
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    public static void updateRecords() {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            transaction = session.beginTransaction();
+            
+            CustomerAccount account1 = session.get(CustomerAccount.class, 1L);
+            if (account1 != null) {
+                System.out.println("Updating name for ID 1: " + account1.getName() + " -> Johnathan Doe");
+                account1.setName("Johnathan Doe");
+                account1.setUpdatedDate(new Date());
+                session.update(account1);
+            }
+            
+            CustomerAccount account3 = session.get(CustomerAccount.class, 3L);
+            if (account3 != null) {
+                System.out.println("Updating status for ID 3: " + account3.getStatus() + " -> ACTIVE");
+                account3.setStatus("ACTIVE");
+                account3.setUpdatedDate(new Date());
+                session.update(account3);
+            }
+            
+            transaction.commit();
+            System.out.println("Records updated successfully!");
+            
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+    
+    public static CustomerAccount findAccountById(Long id) {
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            return session.get(CustomerAccount.class, id);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+    
+    public static void updateAccountName(Long id, String newName) {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            transaction = session.beginTransaction();
+            
+            CustomerAccount account = session.get(CustomerAccount.class, id);
+            if (account != null) {
+                account.setName(newName);
+                account.setUpdatedDate(new Date());
+                session.update(account);
+                transaction.commit();
+                System.out.println("Account name updated successfully for ID: " + id);
+            } else {
+                System.out.println("Account not found with ID: " + id);
+            }
+            
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+    
+    public static void updateAccountStatus(Long id, String newStatus) {
+        Transaction transaction = null;
+        try (Session session = HibernateUtil.getSessionFactory().openSession()) {
+            transaction = session.beginTransaction();
+            
+            CustomerAccount account = session.get(CustomerAccount.class, id);
+            if (account != null) {
+                account.setStatus(newStatus);
+                account.setUpdatedDate(new Date());
+                session.update(account);
+                transaction.commit();
+                System.out.println("Account status updated successfully for ID: " + id);
+            } else {
+                System.out.println("Account not found with ID: " + id);
+            }
+            
+        } catch (Exception e) {
+            if (transaction != null) {
+                transaction.rollback();
+            }
+            e.printStackTrace();
+        }
+    }
+}
